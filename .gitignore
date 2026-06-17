@@ -1,0 +1,25 @@
+# Local database — never commit fingerprint data
+biometrics.db
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Build / dist
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db

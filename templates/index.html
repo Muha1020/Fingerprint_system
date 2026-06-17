@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forensic Biometrics Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --accent:        #2dd4bf;
+      --accent-dim:    rgba(45,212,191,0.08);
+      --accent-border: rgba(45,212,191,0.2);
+      --bg-base:    #09090b;
+      --bg-surface: #111113;
+      --bg-raised:  #1a1a1e;
+      --border:     #27272a;
+      --border-sub: #1f1f23;
+      --tx-1: #fafafa;
+      --tx-2: #a1a1aa;
+      --tx-3: #52525b;
+      --r:  cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: dark; }
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--tx-1);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 99px; }
+
+    /* ── Transitions ── */
+    .t  { transition: all 0.22s var(--r); }
+    .ts { transition: all 0.15s var(--r); }
+
+    /* ── Button press ── */
+    .btn:active { transform: scale(0.97); }
+
+    /* ── Primary button ── */
+    .btn-primary {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: rgba(45,212,191,0.12);
+      border-color: rgba(45,212,191,0.35);
+    }
+
+    /* ── Secondary button ── */
+    .btn-secondary {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      color: var(--tx-2);
+    }
+    .btn-secondary:hover { color: var(--tx-1); border-color: #3f3f46; }
+
+    /* ── Ghost button ── */
+    .btn-ghost { background: transparent; border: 1px solid transparent; color: var(--tx-3); }
+    .btn-ghost:hover { color: var(--tx-2); border-color: var(--border); background: var(--bg-raised); }
+
+    /* ── Danger ── */
+    .btn-danger { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.18); color: #f87171; }
+    .btn-danger:hover { background: rgba(239,68,68,0.12); }
+
+    /* ── Success ── */
+    .btn-success { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.18); color: #4ade80; }
+
+    /* ── Tabs ── */
+    .tab-on  { background: var(--bg-raised); border: 1px solid var(--border); color: var(--tx-1); }
+    .tab-off { border: 1px solid transparent; color: var(--tx-3); }
+    .tab-off:hover { color: var(--tx-2); }
+
+    /* ── Pipeline step ── */
+    .step-on  .s-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(45,212,191,0.18); }
+    .step-on  .s-label { color: var(--accent); }
+    .step-off .s-dot { background: #3f3f46; }
+    .step-off .s-label { color: var(--tx-3); }
+    .step-off:hover .s-dot { background: #52525b; }
+    .step-off:hover .s-label { color: var(--tx-2); }
+    .s-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .s-conn { flex: 1; height: 1px; background: var(--border); min-width: 12px; }
+
+    /* ── Form elements ── */
+    .field-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tx-3);
+    }
+    .field-input {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8125rem;
+      color: var(--tx-1);
+      font-family: 'Outfit', system-ui, sans-serif;
+      outline: none;
+      transition: border-color 0.15s var(--r);
+    }
+    .field-input:focus { border-color: var(--accent); }
+    select.field-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+      cursor: pointer;
+    }
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: var(--border);
+      border-radius: 99px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px; height: 13px;
+      background: var(--accent);
+      border-radius: 50%;
+      transition: transform 0.15s var(--r), box-shadow 0.15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 4px rgba(45,212,191,0.18);
+    }
+    input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+
+    /* ── Capture zone ── */
+    .czone { border: 1px dashed #3f3f46; border-radius: 10px; transition: border-color 0.2s, background 0.2s; }
+    .czone.active  { border-color: var(--accent); border-style: solid; background: var(--accent-dim); }
+    .czone.filled  { border-color: var(--border); border-style: solid; }
+
+    /* ── Canvas workspace ── */
+    .ws-wrap { position: relative; display: inline-block; }
+    .ws-img  { display: block; border-radius: 8px; background: var(--bg-base); image-rendering: pixelated; }
+    .ws-overlay { position: absolute; top: 0; left: 0; pointer-events: none; border-radius: 8px; }
+
+    /* ── Score arc ── */
+    .arc-track { fill: none; stroke: var(--border); stroke-width: 5; }
+    .arc-fill  { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round;
+                 transition: stroke-dashoffset 0.65s var(--r), stroke 0.4s; }
+    .arc-fill.matched { stroke: #4ade80; }
+
+    /* ── Verdict badge ── */
+    .verdict-match    { background: rgba(74,222,128,0.08); border: 1px solid rgba(74,222,128,0.2); color: #4ade80; }
+    .verdict-nomatch  { background: rgba(239,68,68,0.08);  border: 1px solid rgba(239,68,68,0.2);  color: #f87171; }
+    .verdict-idle     { background: var(--bg-raised);       border: 1px solid var(--border);         color: var(--tx-3); }
+
+    /* ── Shimmer skeleton ── */
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position:  200% 0; }
+    }
+    .shimmer {
+      background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-raised) 50%, var(--bg-surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite;
+      border-radius: 8px;
+    }
+
+    /* ── Pulse dot ── */
+    @keyframes beat { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .pulse { animation: beat 2.2s infinite; }
+
+    /* ── Staggered slide-up ── */
+    @keyframes up { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+    .su   { animation: up 0.35s var(--r) both; }
+    .su1  { animation-delay: 0.04s; }
+    .su2  { animation-delay: 0.08s; }
+    .su3  { animation-delay: 0.12s; }
+    .su4  { animation-delay: 0.16s; }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); }
+
+    /* ── Mate toggle ── */
+    .mate-on  { background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); }
+    .mate-off { background: var(--bg-raised); border: 1px solid var(--border); color: var(--tx-3); }
+    .mate-off:hover { color: var(--tx-2); }
+
+    /* ── Section heading ── */
+    .sec-head { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tx-3); }
+
+    /* Focus ring */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+    video { border-radius: 8px; background: var(--bg-base); width: 100%; }
+  </style>
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────────
+     HEADER
+───────────────────────────────────────────── -->
+<header class="sticky top-0 z-40 border-b" style="background:rgba(9,9,11,0.85);backdrop-filter:blur(16px);border-color:var(--border);">
+  <div class="max-w-[1400px] mx-auto px-6 py-3.5 flex items-center justify-between">
+
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent-dim);border:1px solid var(--accent-border)">
+        <i data-lucide="fingerprint" class="w-4 h-4" style="color:var(--accent)"></i>
+      </div>
+      <div>
+        <span class="text-sm font-semibold tracking-tight">Forensic Biometrics Lab</span>
+        <span class="ml-2 text-xs" style="color:var(--tx-3)">v2.0</span>
+      </div>
+    </div>
+
+    <div id="sensor-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs t"
+      style="background:var(--bg-surface);border:1px solid var(--border);color:var(--tx-3)">
+      <span class="w-1.5 h-1.5 rounded-full pulse" style="background:#3f3f46"></span>
+      <span id="sensor-label">Checking…</span>
+    </div>
+
+  </div>
+</header>
+
+<!-- ─────────────────────────────────────────────
+     TABS
+───────────────────────────────────────────── -->
+<div style="background:var(--bg-base);border-bottom:1px solid var(--border-sub)">
+  <div class="max-w-[1400px] mx-auto px-6 py-2.5 flex gap-1.5">
+    <button id="tab-synthetic" onclick="switchTab('synthetic')"
+      class="tab-on px-4 py-1.5 rounded-lg text-xs font-medium t btn">Synthetic Lab</button>
+    <button id="tab-live" onclick="switchTab('live')"
+      class="tab-off px-4 py-1.5 rounded-lg text-xs font-medium t btn">Live Capture</button>
+  </div>
+</div>
+
+<!-- ─────────────────────────────────────────────
+     MAIN
+───────────────────────────────────────────── -->
+<main class="max-w-[1400px] mx-auto px-6 py-6 grid grid-cols-12 gap-5">
+
+  <!-- ══════════════════════════════════════
+       LEFT PANEL  (col-span-4)
+  ══════════════════════════════════════ -->
+  <section class="col-span-12 lg:col-span-4 flex flex-col gap-4">
+
+    <!-- ── SYNTHETIC PANEL ── -->
+    <div id="panel-synthetic" class="flex flex-col gap-4">
+
+      <!-- Template -->
+      <div class="rounded-xl p-5 su" style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold"
+            style="background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--accent)">T</span>
+          <span class="text-sm font-semibold">Template Print</span>
+          <span class="ml-auto sec-head">Gallery</span>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-col gap-1.5">
+            <label class="field-label">Pattern Singularity</label>
+            <select id="t-pattern" class="field-input">
+              <option value="loop">Loop — Core &amp; Delta</option>
+              <option value="whorl">Whorl — Core &amp; Two Deltas</option>
+              <option value="arch">Arch — Plain Curve</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="field-label">Skin Condition</label>
+            <select id="t-condition" class="field-input">
+              <option value="normal">Normal Friction Ridge</option>
+              <option value="dry">Dry — Fragmented lines</option>
+              <option value="wet">Wet — Dilated ridges</option>
+              <option value="scarred">Scarred — Transverse cut</option>
+            </select>
+          </div>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="field-label" style="text-transform:none;letter-spacing:0;font-size:0.75rem;color:var(--tx-2)">Simulate sweat pores (Level 3)</span>
+            <input type="checkbox" id="t-pores" checked class="w-3.5 h-3.5">
+          </label>
+          <button onclick="syntheticGenerate('template')"
+            class="btn btn-primary rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2 mt-1 t w-full">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Generate Template
+          </button>
+        </div>
+      </div>
+
+      <!-- Query -->
+      <div class="rounded-xl p-5 su su1" style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold"
+            style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);color:#4ade80">Q</span>
+          <span class="text-sm font-semibold">Query Print</span>
+          <span class="ml-auto sec-head">Probe</span>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-mate"     onclick="setQueryRelation('mate')"
+              class="mate-on  rounded-lg py-2 text-xs font-semibold t btn">Mated</button>
+            <button id="btn-non-mate" onclick="setQueryRelation('non-mate')"
+              class="mate-off rounded-lg py-2 text-xs font-semibold t btn">Non-Mate</button>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label class="field-label">Skin Condition</label>
+            <select id="q-condition" class="field-input">
+              <option value="normal">Normal</option>
+              <option value="dry">Dry</option>
+              <option value="wet">Wet</option>
+              <option value="scarred">Scarred</option>
+            </select>
+          </div>
+          <button onclick="syntheticGenerate('query')"
+            class="btn btn-success rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2 mt-1 t w-full">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Generate Query
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── LIVE CAPTURE PANEL ── -->
+    <div id="panel-live" class="hidden flex flex-col gap-4">
+
+      <!-- HTTPS notice -->
+      <div id="https-notice" class="hidden rounded-xl p-4 text-xs" style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);color:#fbbf24">
+        <p class="font-semibold mb-1 flex items-center gap-1.5">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+          Camera requires HTTPS on phones
+        </p>
+        <p style="color:rgba(251,191,36,0.7)">Restart with <span class="mono bg-zinc-900 px-1 rounded text-yellow-300">python app.py --ssl</span> then visit <span class="mono">https://&lt;PC-IP&gt;:5000</span> on your phone and accept the cert warning.</p>
+      </div>
+
+      <!-- Enroll -->
+      <div class="rounded-xl p-5 su" style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold"
+            style="background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--accent)">E</span>
+          <span class="text-sm font-semibold">Enroll</span>
+          <span class="ml-auto sec-head">Template</span>
+        </div>
+
+        <div id="enroll-zone" class="czone p-3 flex flex-col items-center justify-center gap-2 mb-3 min-h-[110px]">
+          <video id="enroll-video" class="hidden max-h-36" autoplay playsinline></video>
+          <img id="enroll-preview" class="hidden w-full max-h-36 rounded-lg object-cover" alt="Enrolled fingerprint">
+          <div id="enroll-placeholder" class="flex flex-col items-center gap-1 text-center">
+            <i data-lucide="camera" class="w-7 h-7 mb-0.5" style="color:var(--tx-3)"></i>
+            <span class="text-xs" style="color:var(--tx-3)">Camera or upload</span>
+            <span class="text-[11px]" style="color:#3f3f46">Hold finger ~8 cm from lens</span>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5">
+          <button onclick="openCamera('enroll')" id="enroll-open-camera"
+            class="btn btn-primary rounded-lg py-2 px-3 text-xs font-medium flex items-center gap-1.5 t">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Camera
+          </button>
+          <button onclick="captureFrame('enroll')" id="enroll-capture"
+            class="btn btn-success hidden rounded-lg py-2 px-3 text-xs font-medium flex items-center gap-1.5 t">
+            <i data-lucide="aperture" class="w-3.5 h-3.5"></i> Capture
+          </button>
+          <label class="btn btn-secondary rounded-lg py-2 px-3 text-xs font-medium flex items-center gap-1.5 t cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload
+            <input type="file" accept="image/*" class="hidden" onchange="uploadImage('enroll', this)">
+          </label>
+          <button onclick="stopCamera('enroll')" id="enroll-stop"
+            class="btn btn-danger hidden rounded-lg py-2 px-2 text-xs t">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <p id="enroll-status" class="text-[11px] mt-2" style="color:var(--tx-3)"></p>
+
+        <!-- Save to DB (shown after successful capture) -->
+        <div id="enroll-save-section" class="hidden mt-3 flex flex-col gap-2" style="border-top:1px solid var(--border);padding-top:0.75rem">
+          <div class="flex flex-col gap-1.5">
+            <label class="field-label">Name / ID for database</label>
+            <input type="text" id="enroll-name" placeholder="e.g. Amara Osei" class="field-input">
+          </div>
+          <button onclick="enrollToDB()"
+            class="btn btn-primary rounded-lg py-2.5 text-sm font-medium flex items-center justify-center gap-2 t w-full">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> Save to Database
+          </button>
+          <p id="enroll-db-status" class="text-[11px]" style="color:var(--tx-3)"></p>
+        </div>
+      </div>
+
+      <!-- Enrolled Users -->
+      <div class="rounded-xl p-5 su su2" style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="database" class="w-3.5 h-3.5" style="color:var(--tx-3)"></i>
+            <span class="sec-head">Enrolled Users</span>
+          </div>
+          <button onclick="loadUsers()" class="btn btn-ghost rounded-md px-2 py-1 ts text-xs flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+          </button>
+        </div>
+        <div id="users-list">
+          <div class="text-xs text-center py-4" style="color:var(--tx-3)">No enrolled users yet</div>
+        </div>
+      </div>
+
+      <!-- Verify -->
+      <div class="rounded-xl p-5 su su1" style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold"
+            style="background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.2);color:#4ade80">V</span>
+          <span class="text-sm font-semibold">Verify</span>
+          <span class="ml-auto sec-head">Query</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5 mb-3">
+          <label class="field-label">Match against</label>
+          <select id="verify-target" class="field-input" onchange="onVerifyTargetChange()">
+            <option value="memory">Captured template (in memory)</option>
+          </select>
+        </div>
+
+        <div id="verify-zone" class="czone p-3 flex flex-col items-center justify-center gap-2 mb-3 min-h-[110px]">
+          <video id="verify-video" class="hidden max-h-36" autoplay playsinline></video>
+          <img id="verify-preview" class="hidden w-full max-h-36 rounded-lg object-cover" alt="Verify fingerprint">
+          <div id="verify-placeholder" class="flex flex-col items-center gap-1 text-center">
+            <i data-lucide="scan" class="w-7 h-7 mb-0.5" style="color:var(--tx-3)"></i>
+            <span class="text-xs" style="color:var(--tx-3)">Camera or upload</span>
+          </div>
+        </div>
+
+        <div class="flex gap-1.5">
+          <button onclick="openCamera('verify')" id="verify-open-camera"
+            class="btn btn-primary rounded-lg py-2 px-3 text-xs font-medium flex items-center gap-1.5 t">
+            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Camera
+          </button>
+          <button onclick="captureFrame('verify')" id="verify-capture"
+            class="btn btn-success hidden rounded-lg py-2 px-3 text-xs font-medium flex items-center gap-1.5 t">
+            <i data-lucide="aperture" class="w-3.5 h-3.5"></i> Capture
+          </button>
+          <label class="btn btn-secondary rounded-lg py-2 px-3 text-xs font-medium flex items-center gap-1.5 t cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload
+            <input type="file" accept="image/*" class="hidden" onchange="uploadImage('verify', this)">
+          </label>
+          <button onclick="stopCamera('verify')" id="verify-stop"
+            class="btn btn-danger hidden rounded-lg py-2 px-2 text-xs t">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <p id="verify-status" class="text-[11px] mt-2" style="color:var(--tx-3)"></p>
+      </div>
+
+    </div>
+
+    <!-- ── ALIGNMENT (shared) ── -->
+    <div class="rounded-xl p-5 su su2" style="background:var(--bg-surface);border:1px solid var(--border)">
+      <div class="flex items-center gap-2 mb-4">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5" style="color:var(--tx-3)"></i>
+        <span class="sec-head">Geometric Alignment</span>
+      </div>
+      <div class="flex flex-col gap-4">
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs" style="color:var(--tx-3)">Translation X</span>
+            <span id="val-tx" class="mono text-xs" style="color:var(--accent)">0 px</span>
+          </div>
+          <input type="range" id="slider-tx" min="-30" max="30" value="0" oninput="updateAlignment()">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs" style="color:var(--tx-3)">Translation Y</span>
+            <span id="val-ty" class="mono text-xs" style="color:var(--accent)">0 px</span>
+          </div>
+          <input type="range" id="slider-ty" min="-30" max="30" value="0" oninput="updateAlignment()">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs" style="color:var(--tx-3)">Rotation</span>
+            <span id="val-rot" class="mono text-xs" style="color:var(--accent)">0°</span>
+          </div>
+          <input type="range" id="slider-rot" min="-45" max="45" value="0" oninput="updateAlignment()">
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════════
+       RIGHT PANEL  (col-span-8)
+  ══════════════════════════════════════ -->
+  <section class="col-span-12 lg:col-span-8 flex flex-col gap-5">
+
+    <!-- ── PIPELINE ── -->
+    <div class="rounded-xl p-5 su" style="background:var(--bg-surface);border:1px solid var(--border)">
+
+      <!-- Step navigator -->
+      <div class="flex items-center gap-1 mb-5">
+        <button id="pipe-raw" onclick="setPipelineView('raw')"
+          class="step-on  flex items-center gap-2 t btn py-1 px-2 rounded-md">
+          <span class="s-dot t"></span><span class="s-label text-xs font-medium t">Raw</span>
+        </button>
+        <div class="s-conn"></div>
+        <button id="pipe-enh" onclick="setPipelineView('enhanced')"
+          class="step-off flex items-center gap-2 t btn py-1 px-2 rounded-md">
+          <span class="s-dot t"></span><span class="s-label text-xs font-medium t">Enhanced</span>
+        </button>
+        <div class="s-conn"></div>
+        <button id="pipe-bin" onclick="setPipelineView('bin')"
+          class="step-off flex items-center gap-2 t btn py-1 px-2 rounded-md">
+          <span class="s-dot t"></span><span class="s-label text-xs font-medium t">Binarized</span>
+        </button>
+        <div class="s-conn"></div>
+        <button id="pipe-thin" onclick="setPipelineView('thin')"
+          class="step-off flex items-center gap-2 t btn py-1 px-2 rounded-md">
+          <span class="s-dot t"></span><span class="s-label text-xs font-medium t">Skeleton</span>
+        </button>
+        <div class="ml-auto sec-head pl-4">Processing Pipeline</div>
+      </div>
+
+      <!-- Workspaces -->
+      <div class="grid grid-cols-2 gap-6">
+
+        <!-- Template workspace -->
+        <div class="flex flex-col items-center">
+          <div class="ws-wrap p-2 rounded-xl" style="background:var(--bg-base);border:1px solid var(--border)">
+            <img id="t-display-img" alt="Template" class="ws-img w-[200px] h-[200px]">
+            <canvas id="t-canvas-overlay" width="200" height="200" class="ws-overlay"></canvas>
+          </div>
+          <div class="mt-2.5 w-full px-1">
+            <div class="text-xs font-medium mb-0.5" style="color:var(--tx-2)">Template Workspace</div>
+            <div class="flex gap-3 text-[11px]" style="color:var(--tx-3)">
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#ef4444"></span>Endings</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#3b82f6"></span>Bifurcations</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#2dd4bf"></span>Pores</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Query workspace -->
+        <div class="flex flex-col items-center">
+          <div class="ws-wrap p-2 rounded-xl" style="background:var(--bg-base);border:1px solid var(--border)">
+            <img id="q-display-img" alt="Query" class="ws-img w-[200px] h-[200px]">
+            <canvas id="q-canvas-overlay" width="200" height="200" class="ws-overlay"></canvas>
+          </div>
+          <div class="mt-2.5 w-full px-1">
+            <div class="text-xs font-medium mb-0.5" style="color:var(--tx-2)">Query Workspace</div>
+            <div class="flex gap-3 text-[11px]" style="color:var(--tx-3)">
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#eab308"></span>Core</span>
+              <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#6366f1"></span>Delta</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── BOTTOM ROW ── -->
+    <div class="grid grid-cols-5 gap-5">
+
+      <!-- Matching canvas (3/5) -->
+      <div class="col-span-3 rounded-xl p-5 su su1 flex flex-col" style="background:var(--bg-surface);border:1px solid var(--border)">
+        <div class="flex items-center justify-between mb-4">
+          <span class="sec-head">Minutiae Matcher</span>
+          <div class="flex items-center gap-3 text-[11px]" style="color:var(--tx-3)">
+            <span class="flex items-center gap-1"><span class="inline-block w-5 h-px" style="background:#3b82f6"></span>Template</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-5 h-px" style="background:#f59e0b"></span>Query</span>
+            <span class="flex items-center gap-1"><span class="inline-block w-5 h-px" style="background:#10b981"></span>Matched</span>
+          </div>
+        </div>
+        <div class="flex-1 flex items-center justify-center">
+          <div class="ws-wrap p-2 rounded-xl" style="background:var(--bg-base);border:1px solid var(--border)">
+            <canvas id="matching-canvas" width="200" height="200" style="display:block;border-radius:8px;background:var(--bg-base)"></canvas>
+          </div>
+        </div>
+        <div class="flex gap-4 mt-4 text-xs" style="color:var(--tx-3)">
+          <span>Template: <span id="stat-t" class="mono" style="color:var(--tx-2)">—</span></span>
+          <span>Query: <span id="stat-q" class="mono" style="color:var(--tx-2)">—</span></span>
+          <span>Matched: <span id="stat-m" class="mono" style="color:var(--accent)">—</span></span>
+        </div>
+      </div>
+
+      <!-- Decision engine (2/5) -->
+      <div class="col-span-2 rounded-xl p-5 su su2 flex flex-col items-center justify-between" style="background:var(--bg-surface);border:1px solid var(--border)">
+
+        <span class="sec-head self-start mb-3">Decision Engine</span>
+
+        <!-- Arc gauge -->
+        <div class="relative flex items-center justify-center my-1">
+          <svg width="130" height="130" viewBox="0 0 130 130" style="transform:rotate(-90deg)">
+            <circle class="arc-track" cx="65" cy="65" r="54"/>
+            <circle id="score-arc" class="arc-fill" cx="65" cy="65" r="54"
+              stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+          </svg>
+          <div class="absolute flex flex-col items-center">
+            <span id="matching-score" class="mono font-bold" style="font-size:2rem;line-height:1;color:var(--accent)">0.0</span>
+            <span class="text-xs mt-0.5" style="color:var(--tx-3)">/ 100</span>
+          </div>
+        </div>
+
+        <!-- Verdict -->
+        <div id="verdict-banner"
+          class="verdict-idle w-full text-center py-2 px-3 rounded-lg text-xs font-semibold uppercase tracking-wider t">
+          No Match
+        </div>
+
+        <!-- Threshold stats -->
+        <div class="w-full mt-3 flex flex-col gap-1.5 text-[11px]" style="color:var(--tx-3);border-top:1px solid var(--border);padding-top:0.75rem">
+          <div class="flex justify-between">
+            <span>Threshold</span>
+            <span class="mono" style="color:var(--tx-2)">≥ 35.0</span>
+          </div>
+          <div class="flex justify-between">
+            <span>FMR</span>
+            <span class="mono" style="color:var(--tx-2)">~0.01%</span>
+          </div>
+          <div class="flex justify-between">
+            <span>FNMR</span>
+            <span class="mono" style="color:var(--tx-2)">~1.2%</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<footer class="mt-6" style="border-top:1px solid var(--border);background:var(--bg-surface)">
+  <div class="max-w-[1400px] mx-auto px-6 py-4 flex items-center justify-between text-[11px]" style="color:var(--tx-3)">
+    <span>Forensic Biometrics Laboratory — real &amp; synthetic fingerprint analysis</span>
+    <span>Based on <em>Introduction to Biometrics</em> — Jain, Ross &amp; Nandakumar</span>
+  </div>
+</footer>
+
+<!-- ─────────────────────────────────────────────
+     JAVASCRIPT
+───────────────────────────────────────────── -->
+<script>
+// ── State ────────────────────────────────────────────────
+let templateData = null, queryData = null;
+let queryIsMate  = true;
+let pipelineView = 'raw';
+let activeTab    = 'synthetic';
+let videoStreams  = { enroll: null, verify: null };
+
+const ARC_C = 339.3; // 2π × 54
+
+// ── Boot ─────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  lucide.createIcons();
+  checkSensors();
+  setQueryRelation('mate');
+});
+
+async function checkSensors() {
+  try {
+    const d = await (await fetch('/api/sensor/status')).json();
+    const badge = document.getElementById('sensor-badge');
+    const label = document.getElementById('sensor-label');
+    const dot   = badge.querySelector('span');
+    if (d.usb) {
+      dot.style.background   = '#4ade80';
+      dot.classList.remove('pulse');
+      label.textContent      = 'USB scanner ready';
+    } else {
+      dot.style.background   = '#fbbf24';
+      dot.classList.add('pulse');
+      label.textContent      = 'Camera ready — no USB scanner';
+    }
+  } catch(_) {}
+}
+
+// ── Tab ──────────────────────────────────────────────────
+function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('panel-synthetic').classList.toggle('hidden', tab !== 'synthetic');
+  document.getElementById('panel-live').classList.toggle('hidden',      tab !== 'live');
+  const on  = 'tab-on  px-4 py-1.5 rounded-lg text-xs font-medium t btn';
+  const off = 'tab-off px-4 py-1.5 rounded-lg text-xs font-medium t btn';
+  document.getElementById('tab-synthetic').className = tab === 'synthetic' ? on : off;
+  document.getElementById('tab-live').className      = tab === 'live'      ? on : off;
+  if (tab === 'live') {
+    const onHttp = location.protocol !== 'https:' &&
+      location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+    document.getElementById('https-notice').classList.toggle('hidden', !onHttp);
+    lucide.createIcons();
+    loadUsers();
+  }
+}
+
+// ── Pipeline steps ────────────────────────────────────────
+const STEPS = ['raw','enh','bin','thin'];
+const VIEW_MAP = { raw:'raw', enhanced:'enh', bin:'bin', thin:'thin' };
+
+function setPipelineView(view) {
+  pipelineView = view;
+  STEPS.forEach(s => {
+    const btn = document.getElementById(`pipe-${s}`);
+    const isActive = (VIEW_MAP[view] === s) || (s === 'enh' && view === 'enhanced');
+    btn.className = (isActive ? 'step-on' : 'step-off') +
+      ' flex items-center gap-2 t btn py-1 px-2 rounded-md';
+  });
+  updateImageViews();
+}
+
+// ── Synthetic ─────────────────────────────────────────────
+function setQueryRelation(type) {
+  queryIsMate = type === 'mate';
+  const mOn  = 'mate-on  rounded-lg py-2 text-xs font-semibold t btn';
+  const mOff = 'mate-off rounded-lg py-2 text-xs font-semibold t btn';
+  document.getElementById('btn-mate').className     = queryIsMate ? mOn : mOff;
+  document.getElementById('btn-non-mate').className = queryIsMate ? mOff : mOn;
+  syntheticGenerate('template').then(() => syntheticGenerate('query'));
+}
+
+async function syntheticGenerate(target) {
+  const patternType = document.getElementById('t-pattern').value;
+  const pores       = document.getElementById('t-pores').checked;
+  let condition, seed, pattern;
+  if (target === 'template') {
+    condition = document.getElementById('t-condition').value;
+    seed = 42; pattern = patternType;
+  } else {
+    condition = document.getElementById('q-condition').value;
+    if (!queryIsMate) { seed = 99; pattern = patternType === 'loop' ? 'whorl' : 'loop'; }
+    else              { seed = 42; pattern = patternType; }
+  }
+  const result = await (await fetch('/api/generate', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ pattern_type: pattern, condition, pores, seed }),
+  })).json();
+  if (target === 'template') templateData = result;
+  else                        queryData    = result;
+  updateImageViews();
+  triggerMatching();
+}
+
+// ── Live capture ──────────────────────────────────────────
+async function openCamera(target) {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: 640, height: 480 }
+    });
+    videoStreams[target] = stream;
+    const vid = document.getElementById(`${target}-video`);
+    vid.srcObject = stream;
+    vid.classList.remove('hidden');
+    document.getElementById(`${target}-placeholder`).classList.add('hidden');
+    document.getElementById(`${target}-preview`).classList.add('hidden');
+    document.getElementById(`${target}-open-camera`).classList.add('hidden');
+    document.getElementById(`${target}-capture`).classList.remove('hidden');
+    document.getElementById(`${target}-stop`).classList.remove('hidden');
+    document.getElementById(`${target}-zone`).classList.add('active');
+    setStatus(target, 'Position finger ~8 cm from rear camera, then Capture', false);
+  } catch(err) {
+    let msg = err.name === 'NotAllowedError'
+      ? 'Camera denied — run with --ssl for phone access'
+      : err.name === 'NotFoundError' ? 'No camera found' : 'Camera error: ' + err.message;
+    setStatus(target, msg, true);
+  }
+}
+
+function captureFrame(target) {
+  const vid = document.getElementById(`${target}-video`);
+  const c   = document.createElement('canvas');
+  c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 480;
+  c.getContext('2d').drawImage(vid, 0, 0);
+  const data = c.toDataURL('image/png');
+  stopCamera(target);
+  showPreview(target, data);
+  ingestImage(target, data);
+}
+
+function uploadImage(target, input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { showPreview(target, e.target.result); ingestImage(target, e.target.result); };
+  reader.readAsDataURL(file);
+}
+
+function stopCamera(target) {
+  videoStreams[target]?.getTracks().forEach(t => t.stop());
+  videoStreams[target] = null;
+  document.getElementById(`${target}-video`).classList.add('hidden');
+  document.getElementById(`${target}-capture`).classList.add('hidden');
+  document.getElementById(`${target}-stop`).classList.add('hidden');
+  document.getElementById(`${target}-open-camera`).classList.remove('hidden');
+  document.getElementById(`${target}-zone`).classList.remove('active');
+}
+
+function showPreview(target, src) {
+  const p = document.getElementById(`${target}-preview`);
+  p.src = src; p.classList.remove('hidden');
+  document.getElementById(`${target}-placeholder`).classList.add('hidden');
+  document.getElementById(`${target}-zone`).classList.add('filled');
+  document.getElementById(`${target}-zone`).classList.remove('active');
+}
+
+async function ingestImage(target, imageData) {
+  setStatus(target, 'Processing…', false);
+  try {
+    const result = await (await fetch('/api/ingest', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ image: imageData }),
+    })).json();
+    if (result.error) { setStatus(target, result.error, true); return; }
+    if (target === 'enroll') {
+      templateData = result;
+      document.getElementById('enroll-save-section').classList.remove('hidden');
+    } else {
+      queryData = result;
+    }
+    const e = result.endings?.length ?? 0, b = result.bifurcations?.length ?? 0;
+    setStatus(target, `${e} endings  ·  ${b} bifurcations`, false);
+    updateImageViews();
+    triggerMatching();
+  } catch(err) { setStatus(target, 'Server error: ' + err.message, true); }
+}
+
+function setStatus(target, msg, isErr) {
+  const el = document.getElementById(`${target}-status`);
+  el.textContent = msg;
+  el.style.color = isErr ? '#f87171' : '#2dd4bf';
+}
+
+// ── Alignment ─────────────────────────────────────────────
+function updateAlignment() {
+  document.getElementById('val-tx').textContent  = document.getElementById('slider-tx').value + ' px';
+  document.getElementById('val-ty').textContent  = document.getElementById('slider-ty').value + ' px';
+  document.getElementById('val-rot').textContent = document.getElementById('slider-rot').value + '°';
+  triggerMatching();
+}
+
+// ── Views & overlays ──────────────────────────────────────
+function updateImageViews() {
+  if (!templateData || !queryData) return;
+  const key = { raw:'raw_img', enhanced:'enhanced_img', bin:'bin_img', thin:'thinned_img' }[pipelineView] || 'raw_img';
+  const t = templateData[key] || templateData.raw_img;
+  const q = queryData[key]    || queryData.raw_img;
+  document.getElementById('t-display-img').src = t ? `data:image/png;base64,${t}` : '';
+  document.getElementById('q-display-img').src = q ? `data:image/png;base64,${q}` : '';
+  drawOverlay('t-canvas-overlay', templateData);
+  drawOverlay('q-canvas-overlay', queryData);
+  const te = (templateData.endings?.length??0) + (templateData.bifurcations?.length??0);
+  const qe = (queryData.endings?.length??0)    + (queryData.bifurcations?.length??0);
+  document.getElementById('stat-t').textContent = te;
+  document.getElementById('stat-q').textContent = qe;
+}
+
+function drawOverlay(id, data) {
+  const ctx = document.getElementById(id).getContext('2d');
+  ctx.clearRect(0, 0, 200, 200);
+  data.pores?.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, 2*Math.PI);
+    ctx.fillStyle = '#2dd4bf'; ctx.fill();
+  });
+  data.endings?.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 2*Math.PI);
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.2; ctx.stroke();
+  });
+  data.bifurcations?.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 2*Math.PI);
+    ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 1.2; ctx.stroke();
+  });
+  data.singularities?.forEach(s => {
+    ctx.beginPath();
+    if (s.type === 'core') {
+      ctx.arc(s.x, s.y, 5, 0, 2*Math.PI); ctx.fillStyle = '#eab308';
+    } else {
+      ctx.moveTo(s.x, s.y-5); ctx.lineTo(s.x-5, s.y+5); ctx.lineTo(s.x+5, s.y+5);
+      ctx.closePath(); ctx.fillStyle = '#6366f1';
+    }
+    ctx.fill();
+  });
+}
+
+// ── Matching ──────────────────────────────────────────────
+async function triggerMatching() {
+  if (!queryData) return;
+  const tx  = parseFloat(document.getElementById('slider-tx').value);
+  const ty  = parseFloat(document.getElementById('slider-ty').value);
+  const rot = parseFloat(document.getElementById('slider-rot').value);
+
+  const target = document.getElementById('verify-target')?.value || 'memory';
+
+  if (target.startsWith('db:')) {
+    // ── Verify against stored DB template ──
+    const userId = parseInt(target.split(':')[1]);
+    const result = await (await fetch('/api/verify', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        user_id:            userId,
+        query_endings:      queryData.endings,
+        query_bifurcations: queryData.bifurcations,
+        translation_x: tx, translation_y: ty, rotation: rot,
+      }),
+    })).json();
+    if (result.error) { console.error(result.error); return; }
+    updateMatchDisplay(result.score, result.match_verdict, result.matched_pairs ?? []);
+
+  } else {
+    // ── Verify against in-memory template ──
+    if (!templateData) return;
+    const result = await (await fetch('/api/match', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        template_endings:      templateData.endings,
+        template_bifurcations: templateData.bifurcations,
+        query_endings:         queryData.endings,
+        query_bifurcations:    queryData.bifurcations,
+        translation_x: tx, translation_y: ty, rotation: rot,
+      }),
+    })).json();
+    updateMatchDisplay(result.score, result.match_verdict, result.matched_pairs ?? []);
+  }
+}
+
+// ── Database ──────────────────────────────────────────────
+async function enrollToDB() {
+  const name = document.getElementById('enroll-name').value.trim();
+  const statusEl = document.getElementById('enroll-db-status');
+  if (!name) { setDbStatus('Enter a name first', true); return; }
+  if (!templateData) { setDbStatus('Capture a fingerprint first', true); return; }
+
+  try {
+    const result = await (await fetch('/api/enroll', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name,
+        endings:      templateData.endings,
+        bifurcations: templateData.bifurcations,
+        source:       templateData.source || 'real',
+        raw_img:      templateData.raw_img || null,
+      }),
+    })).json();
+
+    if (result.error) { setDbStatus(result.error, true); return; }
+
+    setDbStatus(`Saved: ${result.name} — ${result.minutiae_count} minutiae`, false);
+    document.getElementById('enroll-name').value = '';
+    loadUsers();
+  } catch(err) { setDbStatus('Server error: ' + err.message, true); }
+}
+
+function setDbStatus(msg, isErr) {
+  const el = document.getElementById('enroll-db-status');
+  el.textContent = msg;
+  el.style.color = isErr ? '#f87171' : '#4ade80';
+}
+
+async function loadUsers() {
+  const list   = document.getElementById('users-list');
+  const select = document.getElementById('verify-target');
+  try {
+    const users = await (await fetch('/api/users')).json();
+
+    // Render user list
+    if (users.length === 0) {
+      list.innerHTML = '<div class="text-xs text-center py-4" style="color:var(--tx-3)">No enrolled users yet</div>';
+    } else {
+      list.innerHTML = users.map(u => `
+        <div class="flex items-center gap-2.5 py-2.5" style="border-bottom:1px solid var(--border-sub)">
+          <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
+            style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border)">
+            ${u.name.charAt(0).toUpperCase()}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-medium truncate">${u.name}</div>
+            <div class="text-[10px]" style="color:var(--tx-3)">
+              ${u.minutiae_count} minutiae &middot; ${u.source} &middot;
+              ${new Date(u.enrolled_at).toLocaleDateString()}
+            </div>
+          </div>
+          <button onclick="deleteUser(${u.id})"
+            class="btn btn-danger rounded-md px-1.5 py-1 ts flex-shrink-0"
+            title="Delete">
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Sync verify-target dropdown (preserve current selection)
+    const prev = select.value;
+    select.innerHTML =
+      '<option value="memory">Captured template (in memory)</option>' +
+      users.map(u => `<option value="db:${u.id}">${u.name}</option>`).join('');
+    if ([...select.options].some(o => o.value === prev)) select.value = prev;
+
+  } catch(err) { console.error('loadUsers error:', err); }
+}
+
+async function deleteUser(id) {
+  await fetch(`/api/users/${id}`, { method: 'DELETE' });
+  loadUsers();
+}
+
+function onVerifyTargetChange() {
+  if (queryData) triggerMatching();
+}
+
+// ── Shared match display ───────────────────────────────────
+function updateMatchDisplay(score, match, pairs) {
+  document.getElementById('score-arc').style.strokeDashoffset = ARC_C - (score / 100) * ARC_C;
+  document.getElementById('score-arc').classList.toggle('matched', match);
+  document.getElementById('matching-score').textContent = score.toFixed(1);
+  document.getElementById('matching-score').style.color = match ? '#4ade80' : '#2dd4bf';
+  const v = document.getElementById('verdict-banner');
+  v.textContent = match ? 'Authentication Success' : 'No Match';
+  v.className   = (match ? 'verdict-match' : 'verdict-nomatch') +
+    ' w-full text-center py-2 px-3 rounded-lg text-xs font-semibold uppercase tracking-wider t';
+  document.getElementById('stat-m').textContent = pairs.length;
+  drawMatchCanvas(pairs);
+}
+
+function drawMatchCanvas(pairs) {
+  const ctx = document.getElementById('matching-canvas').getContext('2d');
+  ctx.clearRect(0, 0, 200, 200);
+  templateData?.endings?.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 2*Math.PI);
+    ctx.fillStyle = 'rgba(239,68,68,0.3)'; ctx.fill();
+  });
+  templateData?.bifurcations?.forEach(p => {
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, 2*Math.PI);
+    ctx.fillStyle = 'rgba(59,130,246,0.3)'; ctx.fill();
+  });
+  pairs.forEach(pair => {
+    const t = pair.template, q = pair.query_trans;
+    ctx.beginPath(); ctx.moveTo(t.x, t.y); ctx.lineTo(q.x, q.y);
+    ctx.strokeStyle = 'rgba(16,185,129,0.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(t.x, t.y, 2.5, 0, 2*Math.PI);
+    ctx.fillStyle = '#3b82f6'; ctx.fill();
+    ctx.beginPath(); ctx.arc(q.x, q.y, 2.5, 0, 2*Math.PI);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+  });
+}
+</script>
+</body>
+</html>
